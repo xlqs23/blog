@@ -8,15 +8,17 @@ import { localUrl, mediaUrl, tagUrl } from '../lib/posts';
 type Props = CollectionEntry<'blog'>['data'] & { headings: Array<{ depth: number; slug: string; text: string }> };
 const { title, description, pubDate, updatedDate, heroImage, tags, draft, headings, encrypted } = Astro.props;
 const category = categoryFor(Astro.props);
-const toc = encrypted ? [] : headings.filter(({ depth }) => depth >= 2 && depth <= 3);
+const toc = encrypted ? [] : headings.filter(({ depth }) => depth >= 2 && depth <= 4);
+const tocBaseDepth = Math.min(...toc.map(({ depth }) => depth));
 ---
 <SitePage title={title} description={description} image={encrypted ? undefined : heroImage} noindex={draft}>
   <main id="main" class="container article-shell">
     <div class:list={['article-grid', { 'with-toc': toc.length > 0 }]}>
       {toc.length > 0 && <aside class="article-toc">
         <nav aria-label="文章目录">
-          <h2>目录</h2>
-          <ul>{toc.map(({ depth, slug, text }) => <li class:list={[{ indent: depth === 3 }]}><a href={`#${slug}`}>{text}</a></li>)}</ul>
+          <h2 class="toc-heading">TABLE OF CONTENTS</h2>
+          <button class="toc-toggle" type="button" aria-expanded="false" aria-controls="article-toc-list" hidden>文章目录<span class="chevron" aria-hidden="true"></span></button>
+          <ul id="article-toc-list">{toc.map(({ depth, slug, text }) => <li style={`--toc-depth: ${depth - tocBaseDepth}`}><a href={`#${slug}`}>{text}</a></li>)}</ul>
         </nav>
       </aside>}
       <article class="article-container">
@@ -40,3 +42,7 @@ const toc = encrypted ? [] : headings.filter(({ depth }) => depth >= 2 && depth 
     </div>
   </main>
 </SitePage>
+<script>
+  import { setupArticleToc } from '../lib/article-toc.mjs';
+  setupArticleToc();
+</script>
