@@ -7,7 +7,8 @@ import { assertEncryptedRecord, decryptPost, validateEnvelope, validatePayload }
 import { createEncryptedFixture, encryptFixturePayload, secretMarker, secretImage, secretPdf } from './encryption-fixture.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const fixture = await createEncryptedFixture();
+// A large protected body must not delay parsing the password form.
+const fixture = await createEncryptedFixture({ paddingBytes: 1_500_000 });
 const file = path.join(root, 'src/content/blog', `${fixture.id}.md`);
 const build = () => spawnSync(process.execPath, [path.join(root, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: root, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' }, encoding: 'utf8' });
 const requireBuild = () => { const result = build(); assert.equal(result.status, 0, result.stdout + result.stderr); };
@@ -35,11 +36,29 @@ try {
   fs.writeFileSync(file, fixture.markdown);
   requireBuild();
   const html = read(`posts/${fixture.id}/index.html`);
-  assert(html.includes('unlock-form') && html.includes('重新锁定') && html.includes('data-encryption'), 'Encrypted route must render the unlock reader');
-  assert(!html.includes('article-toc') && !html.includes('article-cover'), 'Locked article must not render plaintext headings or cover');
+  const envelopePath = `locked/${fixture.id}.json`;
+  const payloadUrl = html.match(/data-encryption-url="([^"]+)"/)?.[1];
+  assert(html.includes('unlock-form') && html.includes('重新锁定') && payloadUrl, 'Encrypted route must render the unlock reader with its payload URL');
+  const payloadLocation = new URL(payloadUrl, 'https://xlqs23.github.io');
+  assert.equal(payloadLocation.pathname, `/blog/${envelopePath}`, 'Reader must point to its own protected payload');
+  assert.equal(payloadLocation.searchParams.get('v'), fixture.encryption.iv, 'Reader must invalidate old payload caches when the article changes');
+  assert(html.includes('type="password"'), 'The initial HTML must contain an actual password input');
+  assert(!html.includes(fixture.encryption.ciphertext) && !/<script\b[^>]*\bdata-encryption(?:\s|=|>)/.test(html), 'The protected payload must not block HTML parsing in an inline script');
+  assert(Buffer.byteLength(html) < 128 * 1024, 'Large protected bodies must not produce a large reader page');
+  assert.deepEqual(JSON.parse(read(envelopePath)), fixture.encryption, 'The payload endpoint must preserve the encryption envelope exactly');
+  assert(!/<aside\b[^>]*class="[^"]*\barticle-toc\b/.test(html) && !/<img\b[^>]*class="[^"]*\barticle-cover\b/.test(html), 'Locked article must not render plaintext headings or cover');
+  assert(!html.includes('og:image') && !html.includes('summary_large_image'), 'Locked article metadata must not reveal its cover');
+  for (const page of ['all/index.html', 'technical/index.html', 'tags/公开标签/index.html', 'search/index.html']) {
+    const listing = read(page);
+    const card = listing.match(new RegExp(`<article\\b[^>]*\\bdata-post="${fixture.id}"[^>]*>[\\s\\S]*?<\\/article>`))?.[0];
+    assert(card, `The encrypted article must appear in ${page}`);
+    assert(card.includes('encrypted-label'), `The article must be marked encrypted in ${page}`);
+    assert(!/with-cover|card-cover|<img\b/.test(card), `The encrypted card must hide its cover in ${page}`);
+  }
   const files = walk(path.join(root, 'dist'));
   for (const target of files.filter((name) => /\.(?:html|xml|json|js|css|map)$/.test(name))) {
     const output = fs.readFileSync(target, 'utf8');
+    if (path.relative(path.join(root, 'dist'), target).replaceAll(path.sep, '/') !== envelopePath) assert(!output.includes(fixture.encryption.ciphertext), `Protected payload unexpectedly embedded in ${path.relative(root, target)}`);
     for (const secret of [secretMarker, fixture.password, secretImage, secretPdf, '私密标题', '私密图片']) assert(!output.includes(secret), `Private content leaked into ${path.relative(root, target)}`);
   }
   const search = JSON.parse(read('search-index.json')).find((item) => item.id === fixture.id);
@@ -58,4 +77,5 @@ try {
 finally { fs.unlinkSync(file); requireBuild(); }
 if (failure) throw failure;
 assert(!fs.existsSync(path.join(root, 'dist/posts', fixture.id)), 'Final build must remove temporary encrypted fixture');
-console.log('PASS: cross-platform crypto, exact password bytes, wrong-password/id/tampering rejection, envelope/assets validation, no plaintext leaks, metadata-only search, fail-closed builds, clean final output.');
+assert(!fs.existsSync(path.join(root, 'dist/locked', `${fixture.id}.json`)), 'Final build must remove the temporary protected payload');
+console.log('PASS: large-body reader stays small, external encrypted payload, visible password input, hidden covers on all listings, cross-platform crypto, exact password bytes, wrong-password/id/tampering rejection, envelope/assets validation, no plaintext leaks, metadata-only search, fail-closed builds, clean final output.');

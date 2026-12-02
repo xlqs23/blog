@@ -14,6 +14,7 @@ const category = categoryFor(post.data);
     <div class="post-meta"><FormattedDate date={pubDate} />{draft && <span class="draft-label">草稿 · 仅本地可见</span>}{encrypted && <span class="encrypted-label">🔒 加密</span>}</div>
     <h2><a class="post-card-link" href={postUrl(post.id)}>{title}</a></h2>
     {description && <p>{description}</p>}
+    {encrypted && <a class="encrypted-read-link" href={postUrl(post.id)}>输入密码阅读 →</a>}
     <div class="post-card-footer">
       <a class="post-category" href={localUrl(`${category.route}/`)}>{category.label}</a>
       {tags.length > 0 && <div class="tags">{tags.map((tag) => <a href={tagUrl(tag)}>{tag}</a>)}</div>}

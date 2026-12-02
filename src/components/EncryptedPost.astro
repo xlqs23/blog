@@ -1,19 +1,19 @@
 ---
+import { localUrl } from '../lib/posts';
 interface Props { postId: string; encryption: Record<string, unknown> }
 const { postId, encryption } = Astro.props;
-const serialized = JSON.stringify(encryption).replace(/</g, '\\u003c');
+const encryptionUrl = localUrl(`locked/${postId.split('/').map(encodeURIComponent).join('/')}.json?v=${encodeURIComponent(String(encryption.iv))}`);
 ---
-<section class="encrypted-post" data-post-id={postId} aria-label="加密文章">
-  <script type="application/json" data-encryption set:html={serialized} />
+<section class="encrypted-post" data-post-id={postId} data-encryption-url={encryptionUrl} aria-label="加密文章">
   <div class="unlock-panel">
     <div class="unlock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></div>
     <h2>这篇文章已加密</h2>
     <p>输入作者提供的密码，即可在当前页面阅读。</p>
     <form class="unlock-form">
       <label for={`post-password-${postId}`}>文章密码</label>
-      <div class="unlock-input-row"><input id={`post-password-${postId}`} name="article-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required /><button type="submit">解锁文章</button></div>
+      <div class="unlock-input-row"><input id={`post-password-${postId}`} type="password" placeholder="请输入文章密码" autocomplete="off" autocapitalize="off" spellcheck="false" required disabled /><button type="submit" disabled>解锁文章</button></div>
     </form>
-    <p class="unlock-status" role="status" aria-live="polite"></p>
+    <p class="unlock-status" role="status" aria-live="polite">正在准备解锁功能…</p>
     <noscript><p>阅读加密文章需要开启 JavaScript。</p></noscript>
   </div>
   <div class="unlocked-panel" hidden>
@@ -23,7 +23,7 @@ const serialized = JSON.stringify(encryption).replace(/</g, '\\u003c');
 </section>
 
 <script>
-  import { decryptPost } from '../lib/encrypted-post.mjs';
+  import { decryptPost, validateEnvelope } from '../lib/encrypted-post.mjs';
   import { mountDecryptedContent } from '../lib/encrypted-reader.mjs';
 
   for (const reader of document.querySelectorAll<HTMLElement>('.encrypted-post')) {
@@ -35,12 +35,18 @@ const serialized = JSON.stringify(encryption).replace(/</g, '\\u003c');
     const unlocked = reader.querySelector<HTMLElement>('.unlocked-panel')!;
     const content = reader.querySelector<HTMLElement>('.decrypted-content')!;
     const lockButton = reader.querySelector<HTMLButtonElement>('[data-lock]')!;
-    const encryption = JSON.parse(reader.querySelector('[data-encryption]')!.textContent!);
+    let encryption: Parameters<typeof decryptPost>[0] | undefined;
+    let loading: AbortController | undefined;
     let dispose = () => {};
     let generation = 0;
+    input.disabled = false;
+    submit.disabled = false;
+    status.textContent = '';
 
     function lock(focus = true) {
       generation++;
+      loading?.abort();
+      loading = undefined;
       dispose();
       dispose = () => {};
       content.replaceChildren();
@@ -61,8 +67,26 @@ const serialized = JSON.stringify(encryption).replace(/</g, '\\u003c');
       input.value = '';
       submit.disabled = true;
       submit.textContent = '正在解锁…';
-      status.textContent = '正在验证密码，请稍候。';
+      status.textContent = encryption ? '正在验证密码，请稍候。' : '正在加载加密内容，请稍候…';
+      let loadingContent = !encryption;
       try {
+        if (!encryption) {
+          const controller = new AbortController();
+          loading = controller;
+          const timeout = setTimeout(() => controller.abort(), 60_000);
+          try {
+            const response = await fetch(reader.dataset.encryptionUrl!, { signal: controller.signal, credentials: 'omit' });
+            if (!response.ok) throw new Error('加密内容加载失败');
+            const envelope = validateEnvelope(await response.json());
+            if (attempt !== generation) return;
+            encryption = envelope;
+          } finally {
+            clearTimeout(timeout);
+            if (loading === controller) loading = undefined;
+          }
+        }
+        loadingContent = false;
+        status.textContent = '正在验证密码，请稍候。';
         const payload = await decryptPost(encryption, password, reader.dataset.postId!);
         password = '';
         if (attempt !== generation) return;
@@ -75,7 +99,9 @@ const serialized = JSON.stringify(encryption).replace(/</g, '\\u003c');
         if (attempt !== generation) return;
         dispose();
         content.replaceChildren();
-        status.textContent = '无法解锁：请检查密码，或联系作者确认文章是否完整。';
+        status.textContent = loadingContent
+          ? '加密内容暂时加载失败，请检查网络后重新输入密码重试。'
+          : '无法解锁：请检查密码，或联系作者确认文章是否完整。';
         input.focus();
       } finally {
         password = '';

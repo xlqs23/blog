@@ -173,6 +173,7 @@ input, button { font: inherit; }
 .search-form input { width: 100%; padding: .65rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); color: var(--ink); }
 
 .article-shell { padding-top: 2.5rem; }
+.encrypted-read-link { position: relative; z-index: 1; display: inline-block; margin-top: .4rem; font-size: .9rem; font-weight: 600; }
 .article-grid { display: grid; grid-template-areas: 'body'; grid-template-columns: minmax(0, 1fr); max-width: 47.5rem; margin: 0 auto; }
 .article-grid.with-toc { max-width: none; grid-template-areas: 'body toc'; grid-template-columns: minmax(0, 1fr) 15rem; column-gap: 2.5rem; }
 .article-container { grid-area: body; min-width: 0; }
