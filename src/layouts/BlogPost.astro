@@ -11,7 +11,7 @@ const category = categoryFor(Astro.props);
 const toc = encrypted ? [] : headings.filter(({ depth }) => depth >= 2 && depth <= 4);
 const tocBaseDepth = Math.min(...toc.map(({ depth }) => depth));
 ---
-<SitePage title={title} description={description} image={encrypted ? undefined : heroImage} noindex={draft}>
+<SitePage title={title} description={description} image={heroImage} noindex={draft}>
   <main id="main" class="container article-shell">
     <div class:list={['article-grid', { 'with-toc': toc.length > 0 }]}>
       {toc.length > 0 && <aside class="article-toc">
@@ -35,7 +35,7 @@ const tocBaseDepth = Math.min(...toc.map(({ depth }) => depth));
           {tags.length > 0 && <div class="tags">{tags.map((tag) => <a href={tagUrl(tag)}>{tag}</a>)}</div>}
           {updatedDate && <p class="updated-date">更新于 <FormattedDate date={updatedDate} /></p>}
         </header>
-        {!encrypted && heroImage && <img class="article-cover" src={mediaUrl(heroImage)} alt="文章封面" />}
+        {heroImage && <img class="article-cover" src={mediaUrl(heroImage)} alt="文章封面" />}
         <div class:list={[{ prose: !encrypted }]}><slot /></div>
         <div class="article-end"><a href={localUrl('all/')}>浏览更多文章</a></div>
       </article>

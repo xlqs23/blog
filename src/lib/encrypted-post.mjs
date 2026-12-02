@@ -3,7 +3,7 @@ export const MAX_CIPHERTEXT_BASE64 = 64 * 1024 * 1024;
 export const MAX_ASSET_BYTES = 10 * 1024 * 1024;
 export const MAX_TOTAL_ASSET_BYTES = 20 * 1024 * 1024;
 const envelopeKeys = ['version', 'kdf', 'hash', 'iterations', 'salt', 'iv', 'ciphertext'];
-const publicKeys = new Set(['title', 'description', 'pubDate', 'updatedDate', 'tags', 'category', 'draft', 'encrypted', 'encryption']);
+const publicKeys = new Set(['title', 'description', 'pubDate', 'updatedDate', 'tags', 'category', 'draft', 'heroImage', 'encrypted', 'encryption']);
 const assetTypes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf']);
 
 function exactKeys(value, keys) {
@@ -31,7 +31,15 @@ export function assertEncryptedRecord(data, body = '', id = '') {
     return;
   }
   if (typeof body !== 'string' || body.trim()) throw new Error(`加密文章 ${id} 不能包含公开正文。`);
-  if (Object.keys(data).some((key) => !publicKeys.has(key))) throw new Error(`加密文章 ${id} 含未允许的公开字段；请移除封面、密码、密钥或其他私密字段。`);
+  if (Object.keys(data).some((key) => !publicKeys.has(key))) throw new Error(`加密文章 ${id} 含未允许的公开字段；请移除密码、密钥或其他私密字段。`);
+  const cover = data.heroImage;
+  if (cover !== undefined && cover !== '') {
+    if (typeof cover !== 'string' || cover.length > 2048 || cover.includes('..') || /[\u0000-\u0020\u007f<>"'\\]/.test(cover) || !/^(?:https:\/\/|\/?(?:blog\/)?(?:images|files)\/)/.test(cover)) throw new Error(`加密文章 ${id} 的公开封面地址无效。`);
+    if (cover.startsWith('https://')) {
+      const url = new URL(cover);
+      if (!url.hostname || url.username || url.password) throw new Error(`加密文章 ${id} 的公开封面地址无效。`);
+    }
+  }
   validateEnvelope(data.encryption);
 }
 
