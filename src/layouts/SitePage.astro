@@ -15,5 +15,9 @@ interface Props { title: string; description: string; image?: string; noindex?: 
 </html>
 <script>
   import { enhancePdfDocuments } from '../lib/pdf-reader.mjs';
+  import { enhanceArticle } from '../lib/article-enhancements.mjs';
   enhancePdfDocuments(document);
+  let dispose = enhanceArticle(document);
+  window.addEventListener('pagehide', () => dispose());
+  window.addEventListener('pageshow', event => { if (event.persisted) dispose = enhanceArticle(document); });
 </script>

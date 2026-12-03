@@ -1,0 +1,13 @@
+.blog-diagram { margin: 1.6em 0; padding: 1.2rem; border: 1px solid var(--line, #dbe0e8); border-radius: .45rem; background: var(--surface, #fff); color: var(--ink, #20252b); }
+.diagram-view { max-width: 100%; overflow: auto; text-align: center; padding: .35rem; }
+.diagram-view > svg { display: block; width: 100%; height: auto; min-width: 280px; max-height: none; margin: 0 auto; }
+.diagram-view:focus-visible, .diagram-source > summary:focus-visible { outline: 2px solid #3959cd; outline-offset: 3px; }
+.diagram-caption { margin-top: .7rem; text-align: center; font-size: .9em; color: var(--muted, #697485); }
+.diagram-status { margin: .5rem 0; color: var(--muted, #697485); font-size: .9em; }
+.diagram-error .diagram-status { color: #b14733; }
+.diagram-source { margin: .8rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line, #dbe0e8); }
+.diagram-source > summary { cursor: pointer; font: 500 .85rem/1.6 "IBM Plex Sans", "Microsoft YaHei", sans-serif; color: var(--muted, #697485); }
+.prose .diagram-source pre, .markdown-preview .diagram-source pre { margin: .7rem 0 0; padding: 1rem; font-size: .85rem; overflow: auto; white-space: pre; }
+.diagram-render-host { position: fixed; left: -10000px; top: 0; width: 800px; pointer-events: none; }
+@media (max-width: 640px) { .blog-diagram { padding: .7rem; margin-inline: 0; } .diagram-view > svg { min-width: 240px; } }
+@media print { .diagram-source { display: none; } .blog-diagram { break-inside: avoid; border: 0; } }

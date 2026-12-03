@@ -192,15 +192,12 @@ input, button { font: inherit; }
 .article-description, .updated-date { margin: 0 0 .7rem; color: var(--muted); }
 .updated-date { margin: .55rem 0 0; font-size: .85rem; }
 .article-cover { display: block; width: 100%; max-height: 28rem; object-fit: cover; border-radius: .65rem; margin-bottom: 1.5rem; }
-.prose { line-height: 1.85; overflow-wrap: anywhere; }
-.prose h2 { font-size: 1.5rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); margin: 2rem 0 1rem; }
+.prose { overflow-wrap: anywhere; }
 .prose h2, .prose h3, .prose h4 { scroll-margin-top: 2rem; }
-.prose h3 { margin: 1.3rem 0 .65rem; }
 .prose img { display: block; margin: 1.5rem auto; border-radius: .45rem; }
 .prose a { text-decoration: underline; }
 .prose blockquote { margin-inline: 0; padding: .45rem 1rem; border-left: 3px solid var(--accent); background: var(--tint); }
 .prose pre { padding: 1rem; border: 1px solid var(--line); border-radius: .55rem; overflow-x: auto; }
-.prose :not(pre) > code { padding: .1rem .3rem; border-radius: .2rem; background: var(--tint); }
 .prose table { display: block; border-collapse: collapse; max-width: 100%; overflow: auto; }
 .prose th, .prose td { border: 1px solid var(--line); padding: .45rem .65rem; }
 .prose th { background: var(--tint); }

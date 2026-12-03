@@ -6,6 +6,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { mathRemarkPlugins, rehypeBlogMath } from './markdown-math.mjs';
 import { rehypePdfDocuments } from './markdown-pdf.mjs';
+import { rehypeBlogBlocks } from './markdown-blocks.mjs';
 
 const previewSchema = {
   ...defaultSchema,
@@ -48,6 +49,7 @@ export async function renderMarkdownPreview(source, { resolveImage, resolveLink 
     .use(rehypeSanitize, previewSchema)
     .use(rehypePdfDocuments)
     .use(rehypeBlogMath)
+    .use(rehypeBlogBlocks)
     .use(rehypeStringify)
     .process(source);
 

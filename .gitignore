@@ -1,5 +1,6 @@
 # build output
 dist/
+public/diagram-assets/
 # generated types
 .astro/
 

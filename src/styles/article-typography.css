@@ -1,0 +1,81 @@
+@font-face {
+  font-family: "IBM Plex Sans SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/blog/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: "IBM Plex Sans SC";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/blog/fonts/ibm-plex-sans-sc/IBMPlexSansSC-SemiBold.woff2') format('woff2');
+}
+
+/* Reading rhythm follows tiger2005.top; scoped to article text and editor previews. */
+:root {
+  --article-font-sans: "IBM Plex Sans", "IBM Plex Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --article-font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "IBM Plex Sans SC", monospace;
+}
+
+.prose, .markdown-preview {
+  font-family: var(--article-font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.article-header h1 {
+  font-family: var(--article-font-sans);
+  font-size: clamp(1.75rem, 4.5vw, 2.625rem);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+
+.prose p, .markdown-preview p { margin: 1em 0; }
+.prose :is(h1, h2, h3, h4, h5, h6), .markdown-preview :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--article-font-sans);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.prose h1, .markdown-preview h1 { font-size: 2.25em; margin: 1.75em 0 .5em; }
+.prose h2, .markdown-preview h2 { font-size: 1.75em; margin: 1.5em 0 .55em; }
+.prose h3, .markdown-preview h3 { font-size: 1.5em; margin: 1.25em 0 .55em; }
+.prose h4, .markdown-preview h4 { font-size: 1.25em; margin: 1.15em 0 .55em; }
+.prose :is(h5, h6), .markdown-preview :is(h5, h6) { font-size: 1.125em; margin: 1em 0 .55em; }
+.prose strong, .markdown-preview strong { font-weight: 600; }
+
+.prose :is(ul, ol), .markdown-preview :is(ul, ol) { margin: 1em 0; padding-left: 2em; }
+.prose li, .markdown-preview li { margin: .5em 0; padding-left: 0; }
+.prose li > p, .markdown-preview li > p { margin: .5em 0; }
+.prose li > :is(ul, ol), .markdown-preview li > :is(ul, ol) { margin-block: .5em; }
+
+.prose :is(code, kbd, samp), .markdown-preview :is(code, kbd, samp) {
+  font-family: var(--article-font-mono);
+  font-size: .875em;
+}
+.prose :not(pre) > code, .markdown-preview :not(pre) > code {
+  padding: .08em .35em;
+  border-radius: .15rem;
+  background: var(--tint, #edf3fa);
+}
+.prose pre, .markdown-preview pre { font-family: var(--article-font-mono); font-size: .875em; line-height: 1.5; }
+.prose pre > code, .markdown-preview pre > code { font-size: inherit; line-height: inherit; }
+
+@media (min-width: 1584px) {
+  .prose, .markdown-preview { font-size: 1.1rem; }
+}
+
+@media (max-width: 600px) {
+  .prose h1, .markdown-preview h1 { font-size: 1.875em; }
+  .prose h2, .markdown-preview h2 { font-size: 1.5em; }
+  .prose h3, .markdown-preview h3 { font-size: 1.25em; }
+  .prose :is(ul, ol), .markdown-preview :is(ul, ol) { padding-left: 1.5em; }
+}
