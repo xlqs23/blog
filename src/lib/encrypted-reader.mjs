@@ -1,6 +1,7 @@
 import { decodeBase64, validatePayload } from './encrypted-post.mjs';
 import { enhancePdfDocuments } from './pdf-reader.mjs';
 import { enhanceArticle } from './article-enhancements.mjs';
+import { setupDecryptedToc } from './decrypted-toc.mjs';
 
 // The writer sanitizes Markdown before encryption. This additional reader-side
 // check blocks active HTML if a malformed payload ever bypasses that writer.
@@ -17,7 +18,9 @@ export function mountDecryptedContent(target, payload) {
   const urls = new Map();
   const pdfUrls = new Set();
   let disposeArticle = () => {};
+  let disposeToc = () => {};
   const clear = () => {
+    disposeToc();
     disposeArticle();
     target.replaceChildren();
     for (const value of urls.values()) URL.revokeObjectURL(value);
@@ -56,6 +59,7 @@ export function mountDecryptedContent(target, payload) {
     target.replaceChildren(template.content);
     enhancePdfDocuments(target, { allowedBlobUrls: pdfUrls, protectedContent: true });
     disposeArticle = enhanceArticle(target);
+    disposeToc = setupDecryptedToc(target);
     return clear;
   } catch (error) {
     clear();
